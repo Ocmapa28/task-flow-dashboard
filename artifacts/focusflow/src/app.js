@@ -65,7 +65,8 @@ function rechartAll() {
 
 // ── Date header ───────────────────────────────────────────────────────────────
 const nowDate = new Date();
-document.getElementById('header-date').textContent = nowDate.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
+const headerDateEl = document.getElementById('header-date');
+if (headerDateEl) headerDateEl.textContent = nowDate.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
 const authWrapper = document.getElementById('auth-wrapper');
