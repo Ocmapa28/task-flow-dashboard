@@ -218,20 +218,29 @@ navItems.forEach(btn => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
-// Mobile sidebar
+// Sidebar toggle (works on both desktop and mobile)
 const sidebar = document.getElementById('sidebar');
 const sidebarOverlay = document.getElementById('sidebar-overlay');
 
 function openSidebar() {
+  document.body.classList.remove('sidebar-collapsed');
   sidebar.classList.add('open');
   sidebarOverlay.classList.add('show');
 }
 function closeSidebar() {
+  document.body.classList.add('sidebar-collapsed');
   sidebar.classList.remove('open');
   sidebarOverlay.classList.remove('show');
 }
+function toggleSidebar() {
+  if (document.body.classList.contains('sidebar-collapsed') || sidebar.classList.contains('open') === false && window.innerWidth <= 768) {
+    openSidebar();
+  } else {
+    closeSidebar();
+  }
+}
 
-document.getElementById('hamburger').addEventListener('click', openSidebar);
+document.getElementById('hamburger').addEventListener('click', toggleSidebar);
 document.getElementById('sidebar-close-btn').addEventListener('click', closeSidebar);
 sidebarOverlay.addEventListener('click', closeSidebar);
 

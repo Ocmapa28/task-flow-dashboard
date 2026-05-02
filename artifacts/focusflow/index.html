@@ -60,7 +60,9 @@
     .nav-icon{width:1.125rem;height:1.125rem;flex-shrink:0;}
 
     /* ── Main area ── */
-    #main-area{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;}
+    #main-area{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;transition:margin-left .3s cubic-bezier(.4,0,.2,1);}
+    body.sidebar-collapsed #main-area{margin-left:0;}
+    body.sidebar-collapsed #sidebar{transform:translateX(-100%);}
 
     /* ── Top header ── */
     #top-header{
@@ -69,7 +71,7 @@
       position:sticky;top:0;z-index:30;
       box-shadow:0 4px 20px rgba(99,102,241,.35);
     }
-    #hamburger{display:none;background:rgba(255,255,255,.2);border:none;border-radius:.5rem;padding:.4rem;cursor:pointer;color:#fff;}
+    #hamburger{display:flex;background:rgba(255,255,255,.2);border:none;border-radius:.5rem;padding:.4rem;cursor:pointer;color:#fff;}
     #page-title{color:#fff;font-weight:700;font-size:1.125rem;flex:1;}
     #header-date{color:rgba(255,255,255,.8);font-size:.8rem;font-weight:500;white-space:nowrap;}
 
@@ -204,10 +206,10 @@
     @media(max-width:768px){
       #sidebar{transform:translateX(-100%);}
       #sidebar.open{transform:translateX(0);}
+      body.sidebar-collapsed #sidebar{transform:translateX(-100%);}
       #sidebar-overlay{display:none;}
       #sidebar-overlay.show{display:block;}
-      #main-area{margin-left:0;}
-      #hamburger{display:flex;}
+      #main-area{margin-left:0 !important;}
       #sidebar-close-btn{display:flex !important;}
       #ai-panel{width:calc(100vw - 2rem);right:1rem;}
       main{padding:.75rem 1rem 6rem;}
