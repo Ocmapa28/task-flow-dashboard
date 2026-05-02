@@ -1,34 +1,37 @@
 import { Router } from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import db from "../lib/db.js";
+import { requireAuth } from "../lib/auth.js";
 
 const router = Router();
 
-router.post("/ai/chat", async (req, res) => {
-  const { message, context } = req.body;
+router.post("/ai/chat", requireAuth, async (req, res) => {
+  const uid = req.session.userId!;
+  const { message, context } = req.body as any;
   if (!message) { res.status(400).json({ error: "message required" }); return; }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const apiKey = process.env["ANTHROPIC_API_KEY"];
   if (!apiKey) { res.status(500).json({ error: "ANTHROPIC_API_KEY not configured" }); return; }
 
   const client = new Anthropic({ apiKey });
+  const tasks = db.prepare("SELECT text, tag, completed, due_date, priority FROM tasks WHERE user_id=? ORDER BY created_at DESC LIMIT 20").all(uid) as any[];
+  const balance = db.prepare(`SELECT COALESCE(SUM(CASE WHEN type='income' THEN amount ELSE 0 END),0) as i, COALESCE(SUM(CASE WHEN type='expense' THEN amount ELSE 0 END),0) as e FROM expenses WHERE user_id=? AND date(created_at)=date('now')`).get(uid) as any;
+  const habits = db.prepare("SELECT name FROM habits WHERE user_id=?").all(uid) as any[];
+  const goals = db.prepare("SELECT title, target, current, unit FROM goals WHERE user_id=? AND current < target LIMIT 5").all(uid) as any[];
+  const pending = tasks.filter(t => !t.completed);
+  const done = tasks.filter(t => t.completed);
 
-  // Build context from DB
-  const tasks = db.prepare("SELECT text, tag, completed FROM tasks ORDER BY created_at DESC LIMIT 20").all() as any[];
-  const balance = db.prepare(
-    "SELECT SUM(CASE WHEN type='income' THEN amount ELSE -amount END) as bal FROM expenses WHERE date(created_at)=date('now')"
-  ).get() as any;
-  const pendingCount = tasks.filter((t: any) => !t.completed).length;
-  const doneCount = tasks.filter((t: any) => t.completed).length;
+  const systemPrompt = `You are FocusFlow AI Coach. The user is a student-entrepreneur.
 
-  const systemPrompt = `You are an AI Daily Coach inside FocusFlow, a personal productivity app.
-Current user context:
-- Tasks today: ${doneCount} done, ${pendingCount} pending
-- Pending tasks: ${tasks.filter((t:any)=>!t.completed).map((t:any)=>`${t.text} [${t.tag}]`).join(", ") || "none"}
-- Today's balance: ₹${(balance?.bal ?? 0).toFixed(2)}
-- Sessions today: ${context?.sessions ?? 0}
+Their today's data:
+- Tasks done: ${done.length}, pending: ${pending.length}
+- Pending tasks: ${pending.slice(0,5).map(t => `${t.text} [${t.tag}, ${t.priority}]`).join(", ") || "none"}
+- Today's balance: ₹${(balance.i - balance.e).toFixed(2)} (income: ₹${balance.i.toFixed(0)}, spent: ₹${balance.e.toFixed(0)})
+- Focus sessions today: ${context?.sessions ?? 0}
+- Active habits: ${habits.map(h => h.name).join(", ") || "none"}
+- Active goals: ${goals.map(g => `${g.title} (${g.current}/${g.target} ${g.unit})`).join(", ") || "none"}
 
-Be concise, motivational, and actionable. Use bullet points when listing. Keep responses under 200 words.`;
+Give short (under 150 words), motivating, actionable advice. Use bullet points when listing. Be like a smart, friendly coach.`;
 
   try {
     const response = await client.messages.create({
@@ -37,9 +40,7 @@ Be concise, motivational, and actionable. Use bullet points when listing. Keep r
       system: systemPrompt,
       messages: [{ role: "user", content: message }],
     });
-
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
-    res.json({ reply: text });
+    res.json({ reply: response.content[0].type === "text" ? response.content[0].text : "" });
   } catch (err: any) {
     res.status(500).json({ error: err.message || "AI error" });
   }

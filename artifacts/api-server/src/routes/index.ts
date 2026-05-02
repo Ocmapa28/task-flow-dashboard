@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health.js";
+import authRouter from "./auth.js";
 import tasksRouter from "./tasks.js";
 import expensesRouter from "./expenses.js";
 import ideasRouter from "./ideas.js";
@@ -10,10 +11,13 @@ import kanbanRouter from "./kanban.js";
 import analyticsRouter from "./analytics.js";
 import aiRouter from "./ai.js";
 import weeklyRouter from "./weekly.js";
+import profileRouter from "./profile.js";
+import exportRouter from "./export.js";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(authRouter);
 router.use(tasksRouter);
 router.use(expensesRouter);
 router.use(ideasRouter);
@@ -24,5 +28,7 @@ router.use(kanbanRouter);
 router.use(analyticsRouter);
 router.use(aiRouter);
 router.use(weeklyRouter);
+router.use(profileRouter);
+router.use(exportRouter);
 
 export default router;
