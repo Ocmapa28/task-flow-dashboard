@@ -37,7 +37,7 @@
 
     /* ── Sidebar ── */
     #sidebar{
-      position:fixed;left:0;top:0;bottom:0;width:240px;z-index:50;
+      position:fixed;left:0;top:0;bottom:0;width:260px;z-index:50;
       background:rgba(255,255,255,0.75);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
       border-right:1px solid rgba(255,255,255,.85);
       display:flex;flex-direction:column;
@@ -60,7 +60,7 @@
     .nav-icon{width:1.125rem;height:1.125rem;flex-shrink:0;}
 
     /* ── Main area ── */
-    #main-area{margin-left:240px;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;transition:margin-left .3s cubic-bezier(.4,0,.2,1);}
+    #main-area{margin-left:260px;min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;transition:margin-left .3s cubic-bezier(.4,0,.2,1);}
     body.sidebar-collapsed #main-area{margin-left:0;}
     body.sidebar-collapsed #sidebar{transform:translateX(-100%);}
 
@@ -94,7 +94,7 @@
     .section{display:none;}
     .section.active{display:block;animation:pageIn .3s ease;}
     @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-    main{padding:1rem 1.5rem 6rem;max-width:1000px;}
+    main{padding:1rem 1.5rem 6rem;max-width:1400px;width:100%;}
 
     /* ── Inputs ── */
     .inp{border:1.5px solid rgba(99,102,241,.2);border-radius:.75rem;padding:.65rem .9rem;font-size:.875rem;font-family:'Inter',sans-serif;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);transition:border-color .15s,box-shadow .15s;color:#1e293b;width:100%;}
