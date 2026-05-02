@@ -16,6 +16,7 @@ db.exec(`
     text TEXT NOT NULL,
     tag TEXT NOT NULL CHECK(tag IN ('Study', 'Business', 'Personal')),
     completed INTEGER NOT NULL DEFAULT 0,
+    week_day TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -32,6 +33,43 @@ db.exec(`
     text TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS goals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    target REAL NOT NULL,
+    current REAL NOT NULL DEFAULT 0,
+    unit TEXT NOT NULL DEFAULT '',
+    deadline TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS habits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS habit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+    date TEXT NOT NULL,
+    UNIQUE(habit_id, date)
+  );
+
+  CREATE TABLE IF NOT EXISTS kanban_cards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    column TEXT NOT NULL CHECK(column IN ('Idea', 'In Progress', 'Launched')) DEFAULT 'Idea',
+    position INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
+
+// Migrate: add week_day to tasks if missing
+try {
+  db.exec(`ALTER TABLE tasks ADD COLUMN week_day TEXT`);
+} catch { /* already exists */ }
 
 export default db;
