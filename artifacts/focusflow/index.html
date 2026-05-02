@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
@@ -20,25 +21,43 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    * { box-sizing: border-box; }
     body { font-family: 'Inter', sans-serif; }
     .tab-btn.active { background: #6366f1; color: #fff; }
     .tab-btn { transition: all 0.15s; }
     .section { display: none; }
-    .section.active { display: block; }
+    .section.active { display: block; animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
     .tag-Study { background:#dbeafe; color:#1d4ed8; }
     .tag-Business { background:#fef9c3; color:#a16207; }
     .tag-Personal { background:#dcfce7; color:#15803d; }
+    .dark .tag-Study { background:#1e3a5f; color:#93c5fd; }
+    .dark .tag-Business { background:#3d2e00; color:#fde68a; }
+    .dark .tag-Personal { background:#14532d; color:#86efac; }
     #timer-circle {
       stroke-dasharray: 283;
       stroke-dashoffset: 0;
       transition: stroke-dashoffset 1s linear;
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
     }
     .btn-primary { background:#6366f1; color:#fff; transition: background .15s; }
     .btn-primary:hover { background:#4f46e5; }
-    .card { background:#fff; border-radius:1rem; padding:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05); }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #6366f1 !important; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+    .card {
+      background:#fff;
+      border-radius:1rem;
+      padding:1.5rem;
+      box-shadow:0 2px 8px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.04);
+      transition: box-shadow .2s;
+    }
+    .card:hover { box-shadow:0 4px 16px rgba(0,0,0,.1); }
+    .dark .card { background:#1e2130; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+    .dark .card:hover { box-shadow:0 4px 16px rgba(0,0,0,.4); }
+    input, select, textarea {
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: #6366f1 !important;
+      box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+    }
     .task-item:hover .task-actions { opacity: 1; }
     .task-actions { opacity: 0; transition: opacity .15s; }
     @media(max-width:640px){ .task-actions { opacity:1; } }
@@ -48,28 +67,94 @@
     .slide-in { animation: slideIn .2s ease; }
     @keyframes slideIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
     .task-filter-btn.active-filter { background:#6366f1; color:#fff; border-color:#6366f1; }
+
+    /* Dark mode base */
+    .dark body { background:#111827; color:#f1f5f9; }
+    .dark header, .dark nav { background:#161b2e; border-color:#2a3347; }
+    .dark .bg-gray-50 { background:#111827; }
+    .dark .bg-white { background:#161b2e; }
+    .dark .bg-gray-100 { background:#1e2130; }
+    .dark .text-gray-900 { color:#f1f5f9; }
+    .dark .text-gray-800 { color:#e2e8f0; }
+    .dark .text-gray-700 { color:#cbd5e1; }
+    .dark .text-gray-600 { color:#94a3b8; }
+    .dark .text-gray-500 { color:#64748b; }
+    .dark .text-gray-400 { color:#475569; }
+    .dark .border-gray-100 { border-color:#2a3347; }
+    .dark .border-gray-200 { border-color:#2a3347; }
+    .dark .border-gray-50 { border-color:#1e2535; }
+    .dark .bg-gray-50.border, .dark input, .dark select, .dark textarea {
+      background:#0f1623 !important; color:#e2e8f0; border-color:#2a3347;
+    }
+    .dark .bg-amber-50 { background:#2d2200; }
+    .dark .text-gray-500.bg-amber-50 { color:#fbbf24; }
+    .dark .hover\:bg-gray-200:hover { background:#2a3347; }
+    .dark .bg-indigo-50 { background:#1e1b4b; }
+
+    /* Kanban */
+    .kanban-col { min-height: 300px; }
+    .kanban-card { cursor: grab; user-select: none; }
+    .kanban-card.dragging { opacity: 0.5; }
+    .kanban-col.drag-over { background: rgba(99,102,241,0.08); border-radius: 1rem; }
+
+    /* Chat panel */
+    #ai-panel {
+      position: fixed; bottom: 5rem; right: 1.25rem; width: 340px; max-height: 520px;
+      background: #fff; border-radius: 1.25rem; box-shadow: 0 8px 32px rgba(0,0,0,.18);
+      display: flex; flex-direction: column; z-index: 100;
+      transition: transform .25s, opacity .25s;
+    }
+    #ai-panel.hidden { transform: translateY(20px); opacity: 0; pointer-events: none; }
+    .dark #ai-panel { background: #1e2130; }
+    #chat-messages { flex:1; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:.75rem; }
+    .chat-msg-user { align-self: flex-end; background:#6366f1; color:#fff; border-radius:1rem 1rem 0 1rem; padding:.5rem .75rem; max-width:85%; font-size:.85rem; }
+    .chat-msg-ai { align-self: flex-start; background:#f1f5f9; color:#1e293b; border-radius:1rem 1rem 1rem 0; padding:.5rem .75rem; max-width:90%; font-size:.85rem; line-height:1.5; white-space:pre-wrap; }
+    .dark .chat-msg-ai { background:#0f1623; color:#e2e8f0; }
+    #ai-fab {
+      position: fixed; bottom: 1.5rem; right: 1.25rem; z-index: 100;
+      width:52px; height:52px; border-radius:50%; background:#6366f1;
+      color:#fff; font-size:1.4rem; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 4px 16px rgba(99,102,241,.45); cursor:pointer; transition: transform .15s;
+    }
+    #ai-fab:hover { transform: scale(1.08); }
+
+    /* Heatmap */
+    .heatmap-cell { width:18px; height:18px; border-radius:3px; }
+
+    /* Scrollbar hide for nav */
+    .scrollbar-none::-webkit-scrollbar { display:none; }
+    .scrollbar-none { -ms-overflow-style:none; scrollbar-width:none; }
+
+    @media(max-width:480px){
+      #ai-panel { width: calc(100vw - 2rem); right:1rem; }
+      .heatmap-cell { width:14px; height:14px; }
+    }
   </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-gray-50 min-h-screen transition-colors duration-200">
 
   <!-- Header -->
   <header class="bg-white border-b border-gray-100 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center">
+        <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center flex-shrink-0">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
           </svg>
         </div>
         <span class="font-bold text-gray-900 text-lg tracking-tight">FocusFlow</span>
       </div>
-      <span id="current-date" class="text-sm text-gray-500 font-medium hidden sm:block"></span>
+      <span id="current-date" class="text-sm text-gray-500 font-medium hidden sm:block flex-1 text-center"></span>
+      <button id="dark-toggle" class="w-9 h-9 rounded-lg flex items-center justify-center bg-gray-100 hover:bg-gray-200 transition text-gray-600 dark:bg-gray-700 dark:text-gray-300" title="Toggle dark mode">
+        <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </button>
     </div>
   </header>
 
   <!-- Tab Navigation -->
   <nav class="bg-white border-b border-gray-100 sticky top-14 z-20">
-    <div class="max-w-3xl mx-auto px-4">
+    <div class="max-w-5xl mx-auto px-4">
       <div class="flex gap-1 py-2 overflow-x-auto scrollbar-none">
         <button class="tab-btn active flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="dashboard">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>
@@ -84,8 +169,28 @@
           Timer
         </button>
         <button class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="expenses">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 8h6m-5 4h4m-7 4h10M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           Expenses
+        </button>
+        <button class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="weekly">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Weekly
+        </button>
+        <button class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="goals">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke-width="2"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+          Goals
+        </button>
+        <button class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="analytics">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Analytics
+        </button>
+        <button class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="habits">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Habits
+        </button>
+        <button class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="kanban">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1" stroke-width="2"/><rect x="10" y="3" width="5" height="12" rx="1" stroke-width="2"/><rect x="17" y="3" width="5" height="15" rx="1" stroke-width="2"/></svg>
+          Kanban
         </button>
         <button class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 whitespace-nowrap" data-tab="ideas">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
@@ -95,17 +200,17 @@
     </div>
   </nav>
 
-  <main class="max-w-3xl mx-auto px-4 py-6 pb-12">
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-24">
 
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="section active">
       <h2 class="text-xl font-bold text-gray-900 mb-4">Today's Overview</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
         <div class="card flex flex-col gap-1">
           <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tasks Today</span>
           <div class="flex items-end gap-2 mt-1">
             <span id="dash-task-completed" class="text-3xl font-bold text-indigo-600">0</span>
-            <span class="text-gray-400 text-sm mb-0.5">/ <span id="dash-task-total">0</span> done</span>
+            <span class="text-gray-400 text-sm mb-0.5">/ <span id="dash-task-total">0</span></span>
           </div>
           <div class="w-full h-1.5 bg-gray-100 rounded-full mt-2">
             <div id="dash-task-bar" class="h-1.5 bg-indigo-500 rounded-full transition-all duration-500" style="width:0%"></div>
@@ -115,21 +220,33 @@
           <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Focus Sessions</span>
           <div class="flex items-end gap-2 mt-1">
             <span id="dash-sessions" class="text-3xl font-bold text-amber-500">0</span>
-            <span class="text-gray-400 text-sm mb-0.5">sessions</span>
+            <span class="text-gray-400 text-sm mb-0.5">today</span>
           </div>
           <span class="text-xs text-gray-400 mt-1">25 min each</span>
         </div>
         <div class="card flex flex-col gap-1">
           <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Daily Balance</span>
           <div class="flex items-end gap-2 mt-1">
-            <span id="dash-balance" class="text-3xl font-bold text-green-600">$0</span>
+            <span id="dash-balance" class="text-3xl font-bold text-green-600">₹0</span>
           </div>
           <span class="text-xs text-gray-400 mt-1">Today's net</span>
         </div>
+        <div class="card flex flex-col gap-1">
+          <span class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Active Goals</span>
+          <div class="flex items-end gap-2 mt-1">
+            <span id="dash-goals" class="text-3xl font-bold text-purple-600">0</span>
+            <span class="text-gray-400 text-sm mb-0.5">goals</span>
+          </div>
+          <span class="text-xs text-gray-400 mt-1">in progress</span>
+        </div>
+      </div>
+      <div class="card mb-4">
+        <h3 class="font-semibold text-xs uppercase tracking-wide text-gray-400 mb-3">Recent Tasks</h3>
+        <div id="dash-recent-tasks" class="space-y-2"></div>
       </div>
       <div class="card">
-        <h3 class="font-semibold text-gray-700 mb-3 text-sm uppercase tracking-wide text-xs text-gray-400">Recent Tasks</h3>
-        <div id="dash-recent-tasks" class="space-y-2"></div>
+        <h3 class="font-semibold text-xs uppercase tracking-wide text-gray-400 mb-3">Today's Habits</h3>
+        <div id="dash-habits" class="flex flex-wrap gap-2"></div>
       </div>
     </section>
 
@@ -138,22 +255,22 @@
       <h2 class="text-xl font-bold text-gray-900 mb-4">Task Manager</h2>
       <div class="card mb-4">
         <div class="flex flex-col sm:flex-row gap-3">
-          <input id="task-input" type="text" placeholder="What needs to get done?" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50" />
-          <select id="task-tag" class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 min-w-[130px]">
+          <input id="task-input" type="text" placeholder="What needs to get done?" class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+          <select id="task-tag" class="border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50 min-w-[130px]">
             <option value="Study">📚 Study</option>
             <option value="Business">💼 Business</option>
             <option value="Personal">🌿 Personal</option>
           </select>
-          <button id="task-add-btn" class="btn-primary px-5 py-2 rounded-lg text-sm font-semibold">Add Task</button>
+          <button id="task-add-btn" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold">Add Task</button>
         </div>
       </div>
       <div class="flex gap-2 mb-3 flex-wrap">
-        <button class="task-filter-btn active-filter text-xs px-3 py-1 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="all">All</button>
-        <button class="task-filter-btn text-xs px-3 py-1 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="Study">Study</button>
-        <button class="task-filter-btn text-xs px-3 py-1 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="Business">Business</button>
-        <button class="task-filter-btn text-xs px-3 py-1 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="Personal">Personal</button>
-        <button class="task-filter-btn text-xs px-3 py-1 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="pending">Pending</button>
-        <button class="task-filter-btn text-xs px-3 py-1 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="done">Done</button>
+        <button class="task-filter-btn active-filter text-xs px-3 py-1.5 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="all">All</button>
+        <button class="task-filter-btn text-xs px-3 py-1.5 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="Study">Study</button>
+        <button class="task-filter-btn text-xs px-3 py-1.5 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="Business">Business</button>
+        <button class="task-filter-btn text-xs px-3 py-1.5 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="Personal">Personal</button>
+        <button class="task-filter-btn text-xs px-3 py-1.5 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="pending">Pending</button>
+        <button class="task-filter-btn text-xs px-3 py-1.5 rounded-full border border-gray-200 bg-white font-medium transition" data-filter="done">Done</button>
       </div>
       <div id="task-list" class="space-y-2"></div>
       <p id="task-empty" class="text-gray-400 text-sm text-center py-10 hidden">No tasks here. Add one above!</p>
@@ -168,9 +285,10 @@
           <button id="mode-break" class="text-sm font-semibold px-5 py-2 rounded-lg text-gray-500 transition hover:bg-gray-200">Break</button>
         </div>
         <div class="relative w-52 h-52 mb-8">
-          <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+          <svg class="w-full h-full" viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" stroke-width="5"/>
-            <circle id="timer-circle" cx="50" cy="50" r="45" fill="none" stroke="#6366f1" stroke-width="5" stroke-linecap="round"
+            <circle id="timer-circle" cx="50" cy="50" r="45" fill="none" stroke="#6366f1" stroke-width="5"
+              stroke-linecap="round" transform="rotate(-90 50 50)"
               style="stroke-dasharray:283;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear;"/>
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
@@ -184,17 +302,8 @@
         </div>
         <div class="flex items-center gap-2 text-sm text-gray-500 bg-amber-50 px-4 py-2 rounded-full">
           <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-          <span><span id="session-count" class="font-bold text-amber-600">0</span> <span class="text-gray-500">sessions completed today</span></span>
+          <span><span id="session-count" class="font-bold text-amber-600">0</span> <span>sessions completed today</span></span>
         </div>
-      </div>
-      <div class="card mt-4">
-        <h3 class="font-semibold text-gray-700 mb-2 text-sm">The Pomodoro Technique</h3>
-        <ol class="text-sm text-gray-500 space-y-1.5 list-decimal list-inside">
-          <li>Choose a task and set the timer to 25 minutes</li>
-          <li>Work until the timer rings, then mark one session</li>
-          <li>Take a 5-minute break</li>
-          <li>After 4 sessions, take a longer 15–30 minute break</li>
-        </ol>
       </div>
     </section>
 
@@ -202,28 +311,28 @@
     <section id="tab-expenses" class="section">
       <h2 class="text-xl font-bold text-gray-900 mb-4">Expense Tracker</h2>
       <div class="grid grid-cols-3 gap-3 mb-4">
-        <div class="card text-center px-2 py-4">
+        <div class="card text-center px-2 py-5">
           <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">Balance</p>
-          <p id="exp-balance" class="text-xl font-bold text-gray-900">$0.00</p>
+          <p id="exp-balance" class="text-2xl font-bold text-gray-900">₹0.00</p>
         </div>
-        <div class="card text-center px-2 py-4">
+        <div class="card text-center px-2 py-5">
           <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">Income</p>
-          <p id="exp-income" class="text-xl font-bold text-green-600">$0.00</p>
+          <p id="exp-income" class="text-2xl font-bold text-green-600">₹0.00</p>
         </div>
-        <div class="card text-center px-2 py-4">
+        <div class="card text-center px-2 py-5">
           <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-1">Expenses</p>
-          <p id="exp-expense" class="text-xl font-bold text-red-500">$0.00</p>
+          <p id="exp-expense" class="text-2xl font-bold text-red-500">₹0.00</p>
         </div>
       </div>
       <div class="card mb-4">
         <div class="flex flex-col sm:flex-row gap-3">
-          <input id="exp-label" type="text" placeholder="Label (e.g. Coffee)" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50" />
-          <input id="exp-amount" type="number" placeholder="0.00" min="0" step="0.01" class="w-28 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50" />
-          <select id="exp-type" class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+          <input id="exp-label" type="text" placeholder="Label (e.g. Groceries)" class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+          <input id="exp-amount" type="number" placeholder="0.00" min="0" step="0.01" class="w-28 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+          <select id="exp-type" class="border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50">
             <option value="income">+ Income</option>
             <option value="expense">− Expense</option>
           </select>
-          <button id="exp-add-btn" class="btn-primary px-5 py-2 rounded-lg text-sm font-semibold">Add</button>
+          <button id="exp-add-btn" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold">Add</button>
         </div>
       </div>
       <div class="card mb-4">
@@ -232,8 +341,109 @@
       </div>
       <div class="card">
         <h3 class="font-semibold text-gray-700 mb-3 text-sm">All Entries</h3>
-        <div id="expense-list" class="space-y-2"></div>
-        <p id="expense-empty" class="text-gray-400 text-sm text-center py-6 hidden">No entries yet. Add your first one above!</p>
+        <div id="expense-list" class="space-y-1"></div>
+        <p id="expense-empty" class="text-gray-400 text-sm text-center py-6 hidden">No entries yet.</p>
+      </div>
+    </section>
+
+    <!-- WEEKLY PLANNER -->
+    <section id="tab-weekly" class="section">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold text-gray-900">Weekly Planner</h2>
+        <p class="text-xs text-gray-400">Assign tasks to days from the Tasks tab</p>
+      </div>
+      <div id="weekly-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- GOALS -->
+    <section id="tab-goals" class="section">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Goal Tracker</h2>
+      <div class="card mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="goal-title" type="text" placeholder="Goal title" class="border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+          <div class="flex gap-2">
+            <input id="goal-target" type="number" placeholder="Target" min="1" class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+            <input id="goal-unit" type="text" placeholder="Unit (₹, pages…)" class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+          </div>
+          <input id="goal-deadline" type="date" class="border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+          <button id="goal-add-btn" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold">Add Goal</button>
+        </div>
+      </div>
+      <div id="goal-list" class="space-y-3"></div>
+      <p id="goal-empty" class="text-gray-400 text-sm text-center py-10 hidden">No goals yet. Set your first one above!</p>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="tab-analytics" class="section">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Analytics</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <div class="card">
+          <h3 class="font-semibold text-gray-700 mb-3 text-sm">Tasks Last 7 Days</h3>
+          <canvas id="chart-tasks-daily" height="180"></canvas>
+        </div>
+        <div class="card">
+          <h3 class="font-semibold text-gray-700 mb-3 text-sm">Task Completion by Tag</h3>
+          <canvas id="chart-tasks-tag" height="180"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="font-semibold text-gray-700 mb-3 text-sm">Income vs Expense — Last 30 Days</h3>
+        <canvas id="chart-expenses-30" height="160"></canvas>
+      </div>
+    </section>
+
+    <!-- HABITS -->
+    <section id="tab-habits" class="section">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Habit Tracker</h2>
+      <div class="card mb-5">
+        <div class="flex gap-3">
+          <input id="habit-input" type="text" placeholder="New habit (e.g. Morning run)" class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50" />
+          <button id="habit-add-btn" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold">Add</button>
+        </div>
+      </div>
+      <div id="habit-list" class="space-y-4"></div>
+      <p id="habit-empty" class="text-gray-400 text-sm text-center py-10 hidden">No habits yet. Add your first habit above!</p>
+    </section>
+
+    <!-- KANBAN -->
+    <section id="tab-kanban" class="section">
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+        <h2 class="text-xl font-bold text-gray-900">Business Kanban</h2>
+        <div class="flex gap-2">
+          <input id="kanban-input" type="text" placeholder="New project card…" class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 w-48" />
+          <select id="kanban-col-select" class="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50">
+            <option value="Idea">💡 Idea</option>
+            <option value="In Progress">🔥 In Progress</option>
+            <option value="Launched">🚀 Launched</option>
+          </select>
+          <button id="kanban-add-btn" class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold">Add</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="kanban-col bg-gray-50 rounded-2xl p-3" data-col="Idea">
+          <div class="flex items-center gap-2 mb-3 px-1">
+            <span class="text-lg">💡</span>
+            <h3 class="font-semibold text-gray-700 text-sm">Idea</h3>
+            <span id="kanban-count-Idea" class="ml-auto text-xs bg-gray-200 text-gray-600 rounded-full px-2 py-0.5">0</span>
+          </div>
+          <div id="kanban-cards-Idea" class="space-y-2 min-h-[120px]"></div>
+        </div>
+        <div class="kanban-col bg-orange-50 rounded-2xl p-3" data-col="In Progress">
+          <div class="flex items-center gap-2 mb-3 px-1">
+            <span class="text-lg">🔥</span>
+            <h3 class="font-semibold text-gray-700 text-sm">In Progress</h3>
+            <span id="kanban-count-In Progress" class="ml-auto text-xs bg-orange-200 text-orange-700 rounded-full px-2 py-0.5">0</span>
+          </div>
+          <div id="kanban-cards-In Progress" class="space-y-2 min-h-[120px]"></div>
+        </div>
+        <div class="kanban-col bg-green-50 rounded-2xl p-3" data-col="Launched">
+          <div class="flex items-center gap-2 mb-3 px-1">
+            <span class="text-lg">🚀</span>
+            <h3 class="font-semibold text-gray-700 text-sm">Launched</h3>
+            <span id="kanban-count-Launched" class="ml-auto text-xs bg-green-200 text-green-700 rounded-full px-2 py-0.5">0</span>
+          </div>
+          <div id="kanban-cards-Launched" class="space-y-2 min-h-[120px]"></div>
+        </div>
       </div>
     </section>
 
@@ -242,8 +452,8 @@
       <h2 class="text-xl font-bold text-gray-900 mb-4">Idea Vault</h2>
       <div class="card mb-5">
         <div class="flex flex-col sm:flex-row gap-3">
-          <textarea id="idea-input" placeholder="Capture a quick idea..." rows="2" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50 resize-none"></textarea>
-          <button id="idea-add-btn" class="btn-primary px-5 py-2 rounded-lg text-sm font-semibold self-end sm:self-stretch flex items-center">Save Idea</button>
+          <textarea id="idea-input" placeholder="Capture a quick idea..." rows="2" class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-gray-50 resize-none"></textarea>
+          <button id="idea-add-btn" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold self-end sm:self-stretch">Save Idea</button>
         </div>
       </div>
       <div id="idea-list" class="space-y-3"></div>
@@ -251,6 +461,29 @@
     </section>
 
   </main>
+
+  <!-- AI FAB -->
+  <button id="ai-fab" title="AI Daily Coach">🤖</button>
+
+  <!-- AI Chat Panel -->
+  <div id="ai-panel" class="hidden">
+    <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-100 rounded-t-2xl bg-indigo-500">
+      <span class="text-white text-lg">🤖</span>
+      <span class="font-semibold text-white text-sm flex-1">AI Daily Coach</span>
+      <button id="ai-close" class="text-white/70 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="chat-messages">
+      <div class="chat-msg-ai">👋 Hi! I'm your AI Daily Coach. Ask me for a daily plan, motivation, or productivity tips based on your tasks and stats.</div>
+    </div>
+    <div class="flex gap-2 p-3 border-t border-gray-100">
+      <input id="chat-input" type="text" placeholder="Ask anything…" class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm bg-gray-50" />
+      <button id="chat-send" class="btn-primary px-3 py-2 rounded-lg text-sm font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      </button>
+    </div>
+  </div>
 
   <script type="module" src="/src/app.js"></script>
 </body>
