@@ -1,22 +1,28 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FocusFlow API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tasks
+    description: Task management
+  - name: expenses
+    description: Expense tracking
+  - name: ideas
+    description: Idea vault
+  - name: dashboard
+    description: Dashboard summary
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +30,237 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tasks:
+    get:
+      operationId: getTasks
+      tags: [tasks]
+      summary: List all tasks
+      responses:
+        "200":
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskBody"
+      responses:
+        "201":
+          description: Created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskBody"
+      responses:
+        "200":
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /tasks/today-count:
+    get:
+      operationId: getTodayTaskCount
+      tags: [tasks]
+      summary: Get today's task completion count
+      responses:
+        "200":
+          description: Task count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskCount"
+
+  /expenses:
+    get:
+      operationId: getExpenses
+      tags: [expenses]
+      summary: List all expenses
+      responses:
+        "200":
+          description: List of expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Expense"
+    post:
+      operationId: createExpense
+      tags: [expenses]
+      summary: Create an expense entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExpenseBody"
+      responses:
+        "201":
+          description: Created expense
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Expense"
+
+  /expenses/{id}:
+    delete:
+      operationId: deleteExpense
+      tags: [expenses]
+      summary: Delete an expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /expenses/balance:
+    get:
+      operationId: getBalance
+      tags: [expenses]
+      summary: Get current running balance
+      responses:
+        "200":
+          description: Balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Balance"
+
+  /expenses/last-7-days:
+    get:
+      operationId: getLast7DaysExpenses
+      tags: [expenses]
+      summary: Get last 7 days spending for chart
+      responses:
+        "200":
+          description: Daily totals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyTotal"
+
+  /ideas:
+    get:
+      operationId: getIdeas
+      tags: [ideas]
+      summary: List all ideas
+      responses:
+        "200":
+          description: List of ideas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Idea"
+    post:
+      operationId: createIdea
+      tags: [ideas]
+      summary: Save a new idea
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIdeaBody"
+      responses:
+        "201":
+          description: Created idea
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Idea"
+
+  /ideas/{id}:
+    delete:
+      operationId: deleteIdea
+      tags: [ideas]
+      summary: Delete an idea
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +268,138 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        tag:
+          type: string
+          enum: [Study, Business, Personal]
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, text, tag, completed, createdAt]
+
+    CreateTaskBody:
+      type: object
+      properties:
+        text:
+          type: string
+        tag:
+          type: string
+          enum: [Study, Business, Personal]
+      required: [text, tag]
+
+    UpdateTaskBody:
+      type: object
+      properties:
+        completed:
+          type: boolean
+        text:
+          type: string
+        tag:
+          type: string
+          enum: [Study, Business, Personal]
+
+    TaskCount:
+      type: object
+      properties:
+        total:
+          type: integer
+        completed:
+          type: integer
+      required: [total, completed]
+
+    Expense:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [income, expense]
+        createdAt:
+          type: string
+      required: [id, label, amount, type, createdAt]
+
+    CreateExpenseBody:
+      type: object
+      properties:
+        label:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [income, expense]
+      required: [label, amount, type]
+
+    Balance:
+      type: object
+      properties:
+        balance:
+          type: number
+        totalIncome:
+          type: number
+        totalExpense:
+          type: number
+      required: [balance, totalIncome, totalExpense]
+
+    DailyTotal:
+      type: object
+      properties:
+        date:
+          type: string
+        income:
+          type: number
+        expense:
+          type: number
+      required: [date, income, expense]
+
+    Idea:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        createdAt:
+          type: string
+      required: [id, text, createdAt]
+
+    CreateIdeaBody:
+      type: object
+      properties:
+        text:
+          type: string
+      required: [text]
+
+    DashboardSummary:
+      type: object
+      properties:
+        todayTaskTotal:
+          type: integer
+        todayTaskCompleted:
+          type: integer
+        focusSessions:
+          type: integer
+        balance:
+          type: number
+      required: [todayTaskTotal, todayTaskCompleted, focusSessions, balance]
+
+    DeleteResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required: [success]
