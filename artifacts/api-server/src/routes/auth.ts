@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import db from "../lib/db.js";
-import { requireAuth } from "../lib/auth.js";
+import { requireAuth, generateToken, revokeToken } from "../lib/auth.js";
 
 const router = Router();
 
@@ -17,8 +17,9 @@ router.post("/auth/signup", async (req, res) => {
   const result = db.prepare("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)").run(name, email.toLowerCase(), hash);
   const userId = Number(result.lastInsertRowid);
   req.session.userId = userId;
+  const token = generateToken(userId);
   const user = db.prepare("SELECT id, name, email, created_at FROM users WHERE id = ?").get(userId) as any;
-  res.status(201).json({ user });
+  res.status(201).json({ user, token });
 });
 
 router.post("/auth/login", async (req, res) => {
@@ -32,10 +33,13 @@ router.post("/auth/login", async (req, res) => {
   if (!match) { res.status(401).json({ error: "Invalid email or password" }); return; }
 
   req.session.userId = user.id;
-  res.json({ user: { id: user.id, name: user.name, email: user.email, created_at: user.created_at } });
+  const token = generateToken(user.id);
+  res.json({ user: { id: user.id, name: user.name, email: user.email, created_at: user.created_at }, token });
 });
 
 router.post("/auth/logout", (req, res) => {
+  const authHeader = (req.headers["authorization"] as string) || "";
+  if (authHeader.startsWith("Bearer ")) revokeToken(authHeader.slice(7));
   req.session.destroy(() => {});
   res.json({ ok: true });
 });

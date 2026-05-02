@@ -2,8 +2,16 @@
 const API = '/api';
 let currentUser = null;
 
+function getToken() { return localStorage.getItem('ff_token') || ''; }
+function setToken(t) { if (t) localStorage.setItem('ff_token', t); }
+function clearToken() { localStorage.removeItem('ff_token'); }
+
 async function api(method, path, body) {
-  const opts = { method, headers: { 'Content-Type': 'application/json' }, credentials: 'include' };
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${getToken()}` },
+    credentials: 'include',
+  };
   if (body !== undefined) opts.body = JSON.stringify(body);
   const res = await fetch(`${API}${path}`, opts);
   if (res.status === 401) { showAuth(); throw new Error('Unauthorized'); }
@@ -110,12 +118,13 @@ document.getElementById('login-btn').addEventListener('click', async () => {
   const password = document.getElementById('login-password').value;
   if (!email || !password) { setAuthError('login-error', 'Please fill in all fields.'); return; }
   try {
-    const { user } = await fetch(`${API}/auth/login`, {
+    const { user, token } = await fetch(`${API}/auth/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify({ email, password })
     }).then(async r => { if (!r.ok) throw new Error((await r.json()).error); return r.json(); });
+    setToken(token);
     showApp(user);
-    initApp();
+    initApp().catch(() => {});
   } catch (e) { setAuthError('login-error', e.message); }
 });
 
@@ -130,12 +139,13 @@ document.getElementById('signup-btn').addEventListener('click', async () => {
   const password = document.getElementById('signup-password').value;
   if (!name || !email || !password) { setAuthError('signup-error', 'Please fill in all fields.'); return; }
   try {
-    const { user } = await fetch(`${API}/auth/signup`, {
+    const { user, token } = await fetch(`${API}/auth/signup`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
       body: JSON.stringify({ name, email, password })
     }).then(async r => { if (!r.ok) throw new Error((await r.json()).error); return r.json(); });
+    setToken(token);
     showApp(user);
-    initApp();
+    initApp().catch(() => {});
   } catch (e) { setAuthError('signup-error', e.message); }
 });
 
@@ -144,7 +154,11 @@ document.getElementById('signup-password').addEventListener('keydown', e => {
 });
 
 document.getElementById('logout-btn').addEventListener('click', async () => {
-  await fetch(`${API}/auth/logout`, { method: 'POST', credentials: 'include' });
+  await fetch(`${API}/auth/logout`, {
+    method: 'POST', credentials: 'include',
+    headers: { 'Authorization': `Bearer ${getToken()}` },
+  }).catch(() => {});
+  clearToken();
   showAuth();
 });
 
@@ -153,12 +167,17 @@ document.getElementById('header-user-btn').addEventListener('click', () => switc
 // Check existing session
 async function checkSession() {
   try {
-    const { user } = await fetch(`${API}/auth/me`, { credentials: 'include' }).then(async r => {
+    const token = getToken();
+    if (!token) throw new Error('No token');
+    const { user } = await fetch(`${API}/auth/me`, {
+      credentials: 'include',
+      headers: { 'Authorization': `Bearer ${token}` },
+    }).then(async r => {
       if (!r.ok) throw new Error('Not logged in');
       return r.json();
     });
     showApp(user);
-    initApp();
+    initApp().catch(() => {});
   } catch {
     showAuth();
   }
