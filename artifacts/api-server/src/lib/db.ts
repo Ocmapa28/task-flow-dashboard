@@ -80,9 +80,25 @@ db.exec(`
     position INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  CREATE TABLE IF NOT EXISTS badges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    badge_key TEXT NOT NULL,
+    unlocked_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(user_id, badge_key)
+  );
+
+  CREATE TABLE IF NOT EXISTS journal (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    entry TEXT NOT NULL DEFAULT '',
+    mood TEXT NOT NULL DEFAULT '😊',
+    UNIQUE(user_id, date)
+  );
 `);
 
-// Migrations — run safely, ignore "already exists" errors
 const migrations = [
   `ALTER TABLE tasks ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1`,
   `ALTER TABLE tasks ADD COLUMN week_day TEXT`,
@@ -95,7 +111,7 @@ const migrations = [
   `ALTER TABLE kanban_cards ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1`,
 ];
 for (const sql of migrations) {
-  try { db.exec(sql); } catch { /* column already exists */ }
+  try { db.exec(sql); } catch { }
 }
 
 export default db;

@@ -13,6 +13,8 @@ import aiRouter from "./ai.js";
 import weeklyRouter from "./weekly.js";
 import profileRouter from "./profile.js";
 import exportRouter from "./export.js";
+import badgesRouter from "./badges.js";
+import journalRouter from "./journal.js";
 
 const router: IRouter = Router();
 
@@ -30,5 +32,7 @@ router.use(aiRouter);
 router.use(weeklyRouter);
 router.use(profileRouter);
 router.use(exportRouter);
+router.use(badgesRouter);
+router.use(journalRouter);
 
 export default router;
