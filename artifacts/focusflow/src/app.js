@@ -201,8 +201,8 @@ function switchTab(tab) {
   const sec = document.getElementById(`tab-${tab}`);
   if (sec) sec.classList.add('active');
   document.getElementById('page-title').textContent = pageTitles[tab] || tab;
-  // Close sidebar on mobile
-  if (window.innerWidth < 768) closeSidebar();
+  // Close sidebar only when in mobile open state
+  if (sidebar.classList.contains('open')) closeSidebar();
   // Lazy load
   if (tab === 'expenses') loadExpenses();
   if (tab === 'weekly') loadWeekly();
