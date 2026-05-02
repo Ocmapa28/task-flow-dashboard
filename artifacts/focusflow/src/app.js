@@ -232,6 +232,7 @@ function closeSidebar() {
 }
 
 document.getElementById('hamburger').addEventListener('click', openSidebar);
+document.getElementById('sidebar-close-btn').addEventListener('click', closeSidebar);
 sidebarOverlay.addEventListener('click', closeSidebar);
 
 // ── Notifications ─────────────────────────────────────────────────────────────
@@ -241,7 +242,12 @@ async function loadNotifications() {
     const area = document.getElementById('notification-area');
     if (notes.length === 0) { area.innerHTML = ''; return; }
     area.innerHTML = notes.map(n => `
-      <div class="notif notif-${n.type}">${escHtml(n.message)}</div>
+      <div class="notif notif-${n.type}">
+        <span class="notif-msg">${escHtml(n.message)}</span>
+        <button class="notif-close" onclick="this.closest('.notif').remove()" aria-label="Dismiss">
+          <svg style="width:.875rem;height:.875rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
     `).join('');
   } catch { /* silent */ }
 }

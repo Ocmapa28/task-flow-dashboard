@@ -76,6 +76,9 @@
     /* ── Notification banner ── */
     #notification-area{padding:.75rem 1.5rem .25rem;}
     .notif{display:flex;align-items:center;gap:.625rem;padding:.625rem 1rem;border-radius:.75rem;font-size:.8rem;font-weight:500;margin-bottom:.5rem;backdrop-filter:blur(12px);}
+    .notif-msg{flex:1;}
+    .notif-close{background:transparent;border:none;cursor:pointer;padding:.15rem;border-radius:.375rem;opacity:.6;line-height:1;flex-shrink:0;color:inherit;}
+    .notif-close:hover{opacity:1;}
     .notif-error{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:#dc2626;}
     .notif-warning{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);color:#d97706;}
     .notif-success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:#059669;}
@@ -205,6 +208,7 @@
       #sidebar-overlay.show{display:block;}
       #main-area{margin-left:0;}
       #hamburger{display:flex;}
+      #sidebar-close-btn{display:flex !important;}
       #ai-panel{width:calc(100vw - 2rem);right:1rem;}
       main{padding:.75rem 1rem 6rem;}
       #top-header{padding:.75rem 1rem;}
@@ -295,7 +299,10 @@
         <div class="sidebar-avatar">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         </div>
-        <span class="font-bold text-gray-900 text-base">FocusFlow</span>
+        <span class="font-bold text-gray-900 text-base flex-1">FocusFlow</span>
+        <button id="sidebar-close-btn" style="display:none;background:transparent;border:none;cursor:pointer;padding:.25rem;border-radius:.5rem;color:#64748b;" aria-label="Close sidebar">
+          <svg style="width:1.125rem;height:1.125rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
       <nav class="flex-1 overflow-y-auto pt-1 pb-2">
         <button class="nav-item active" data-tab="dashboard">
