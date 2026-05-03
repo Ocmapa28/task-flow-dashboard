@@ -1,0 +1,28 @@
+node_modules
+**/node_modules
+dist
+**/dist
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Replit/Env files
+.replit
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Git
+.git
+.gitignore
+
+# OS files
+.DS_Store
+Thumbs.db

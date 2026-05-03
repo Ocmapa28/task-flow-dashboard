@@ -3,7 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dbPath = path.resolve(__dirname, "../../focusflow.db");
+const dbPath = process.env.DB_PATH || path.resolve(__dirname, "../../focusflow.db");
 
 const db = new Database(dbPath);
 db.pragma("journal_mode = WAL");

@@ -39,4 +39,20 @@ app.use("/api", router);
 // Start background jobs
 setupWeeklyEmailJob();
 
+if (process.env.NODE_ENV === "production") {
+  import("path").then((path) => {
+    import("url").then((url) => {
+      // Resolve path assuming this file is bundled to dist/index.mjs or similar
+      const __filename = url.fileURLToPath(import.meta.url);
+      const __dirname = path.dirname(__filename);
+      const frontendPath = path.resolve(__dirname, "../../focusflow/dist/public");
+      
+      app.use(express.static(frontendPath));
+      app.get("*", (req, res) => {
+        res.sendFile(path.resolve(frontendPath, "index.html"));
+      });
+    });
+  });
+}
+
 export default app;
