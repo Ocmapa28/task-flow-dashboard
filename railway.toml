@@ -1,6 +1,7 @@
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
+watchPatterns = ["**/*"]
 
 [deploy]
 startCommand = "node artifacts/api-server/dist/index.mjs"
