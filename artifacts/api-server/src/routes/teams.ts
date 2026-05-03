@@ -57,7 +57,7 @@ router.delete("/teams/leave", requireAuth, (req, res) => {
 });
 
 router.get("/teams/:id/dashboard", requireAuth, (req, res) => {
-  const teamId = parseInt(req.params["id"]!);
+  const teamId = parseInt(req.params["id"] as string);
   const uid = req.session.userId!;
 
   const membership = db.prepare("SELECT id FROM team_members WHERE team_id=? AND user_id=?").get(teamId, uid);
@@ -79,7 +79,7 @@ router.get("/teams/:id/dashboard", requireAuth, (req, res) => {
 });
 
 router.get("/teams/:id/leaderboard", requireAuth, (req, res) => {
-  const teamId = parseInt(req.params["id"]!);
+  const teamId = parseInt(req.params["id"] as string);
   const uid = req.session.userId!;
 
   const membership = db.prepare("SELECT id FROM team_members WHERE team_id=? AND user_id=?").get(teamId, uid);
