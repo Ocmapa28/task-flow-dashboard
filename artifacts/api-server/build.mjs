@@ -31,6 +31,8 @@ async function buildAll() {
       "*.node",
       "sharp",
       "pdfkit",
+      "razorpay",
+      "node-cron",
       "fontkit",
       "better-sqlite3",
       "sqlite3",

@@ -7,7 +7,12 @@ const router = Router();
 
 router.get("/export/weekly-report", requireAuth, (req, res) => {
   const uid = req.session.userId!;
-  const user = db.prepare("SELECT name, email FROM users WHERE id=?").get(uid) as any;
+  const user = db.prepare("SELECT name, email, plan FROM users WHERE id=?").get(uid) as any;
+
+  if (user?.plan !== "pro") {
+    res.status(403).json({ error: "PDF export is a Pro feature. Upgrade at /pricing to unlock it.", proRequired: true });
+    return;
+  }
 
   const weekStart = new Date();
   weekStart.setDate(weekStart.getDate() - 6);
@@ -19,25 +24,23 @@ router.get("/export/weekly-report", requireAuth, (req, res) => {
   const goals = db.prepare("SELECT title, target, current, unit FROM goals WHERE user_id=?").all(uid) as any[];
   const habits = db.prepare("SELECT h.name, COUNT(hl.id) as days_done FROM habits h LEFT JOIN habit_logs hl ON h.id=hl.habit_id AND hl.date>=date('now','-6 days') WHERE h.user_id=? GROUP BY h.id").all(uid) as any[];
 
-  const totalIncome = expenses.filter(e => e.type === "income").reduce((s, e) => s + e.amount, 0);
-  const totalExpense = expenses.filter(e => e.type === "expense").reduce((s, e) => s + e.amount, 0);
-  const doneTasks = tasks.filter(t => t.completed).length;
+  const totalIncome = expenses.filter((e: any) => e.type === "income").reduce((s: number, e: any) => s + e.amount, 0);
+  const totalExpense = expenses.filter((e: any) => e.type === "expense").reduce((s: number, e: any) => s + e.amount, 0);
+  const doneTasks = tasks.filter((t: any) => t.completed).length;
 
   const doc = new PDFDocument({ margin: 50, size: "A4" });
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", `attachment; filename="focusflow-weekly-${todayStr}.pdf"`);
   doc.pipe(res);
 
-  // Header
   doc.rect(0, 0, 595, 80).fill("#6366f1");
   doc.fillColor("#ffffff").fontSize(24).font("Helvetica-Bold").text("FocusFlow", 50, 25);
-  doc.fontSize(12).font("Helvetica").text("Weekly Productivity Report", 50, 52);
+  doc.fontSize(10).font("Helvetica").text("PRO · Weekly Productivity Report", 50, 52);
   doc.fillColor("#e0e7ff").fontSize(10).text(`${user?.name || "User"} · ${weekStartStr} → ${todayStr}`, 350, 35, { align: "right", width: 200 });
 
   doc.fillColor("#1e293b").moveDown(2);
   let y = 100;
 
-  // Summary cards
   const cards = [
     { label: "Tasks Done", value: `${doneTasks}/${tasks.length}`, color: "#6366f1" },
     { label: "Net Balance", value: `₹${(totalIncome - totalExpense).toFixed(0)}`, color: "#10b981" },
@@ -53,20 +56,16 @@ router.get("/export/weekly-report", requireAuth, (req, res) => {
   });
   y += cardH + 24;
 
-  // Tasks section
   doc.fillColor("#1e293b").fontSize(14).font("Helvetica-Bold").text("Tasks This Week", 50, y);
   y += 20;
   if (tasks.length === 0) {
-    doc.fillColor("#94a3b8").fontSize(10).font("Helvetica").text("No tasks this week.", 50, y);
-    y += 16;
+    doc.fillColor("#94a3b8").fontSize(10).font("Helvetica").text("No tasks this week.", 50, y); y += 16;
   } else {
     const priColors: Record<string, string> = { High: "#ef4444", Medium: "#f59e0b", Low: "#22c55e" };
     tasks.slice(0, 15).forEach(t => {
       const mark = t.completed ? "✓" : "○";
-      doc.fillColor(t.completed ? "#94a3b8" : "#1e293b").fontSize(10).font(t.completed ? "Helvetica" : "Helvetica-Bold")
-        .text(`${mark}  ${t.text}`, 50, y, { width: 350 });
-      const pColor = priColors[t.priority] || "#f59e0b";
-      doc.fillColor(pColor).fontSize(8).text(t.priority, 420, y + 1);
+      doc.fillColor(t.completed ? "#94a3b8" : "#1e293b").fontSize(10).font(t.completed ? "Helvetica" : "Helvetica-Bold").text(`${mark}  ${t.text}`, 50, y, { width: 350 });
+      doc.fillColor(priColors[t.priority] || "#f59e0b").fontSize(8).text(t.priority, 420, y + 1);
       doc.fillColor("#94a3b8").text(t.tag, 470, y + 1);
       y += 16;
       if (y > 750) { doc.addPage(); y = 50; }
@@ -75,32 +74,26 @@ router.get("/export/weekly-report", requireAuth, (req, res) => {
   }
 
   y += 10;
-  // Expenses section
   doc.fillColor("#1e293b").fontSize(14).font("Helvetica-Bold").text("Income & Expenses", 50, y);
   y += 20;
   doc.fillColor("#10b981").fontSize(11).font("Helvetica-Bold").text(`Total Income: ₹${totalIncome.toFixed(2)}`, 50, y);
   doc.fillColor("#ef4444").text(`Total Expenses: ₹${totalExpense.toFixed(2)}`, 230, y);
   doc.fillColor(totalIncome >= totalExpense ? "#10b981" : "#ef4444").text(`Net: ₹${(totalIncome - totalExpense).toFixed(2)}`, 420, y);
   y += 18;
-  if (expenses.length > 0) {
-    expenses.slice(0, 10).forEach(e => {
-      if (y > 750) { doc.addPage(); y = 50; }
-      doc.fillColor(e.type === "income" ? "#10b981" : "#ef4444").fontSize(9).font("Helvetica")
-        .text(`${e.type === "income" ? "+" : "-"}₹${e.amount.toFixed(2)}  ${e.label}`, 50, y, { width: 400 });
-      y += 13;
-    });
-  }
+  expenses.slice(0, 10).forEach((e: any) => {
+    if (y > 750) { doc.addPage(); y = 50; }
+    doc.fillColor(e.type === "income" ? "#10b981" : "#ef4444").fontSize(9).font("Helvetica").text(`${e.type === "income" ? "+" : "-"}₹${e.amount.toFixed(2)}  ${e.label}`, 50, y, { width: 400 });
+    y += 13;
+  });
 
   y += 10;
-  // Goals
   if (y > 700) { doc.addPage(); y = 50; }
   doc.fillColor("#1e293b").fontSize(14).font("Helvetica-Bold").text("Goals Progress", 50, y);
   y += 20;
   if (goals.length === 0) {
-    doc.fillColor("#94a3b8").fontSize(10).font("Helvetica").text("No goals set.", 50, y);
-    y += 14;
+    doc.fillColor("#94a3b8").fontSize(10).font("Helvetica").text("No goals set.", 50, y); y += 14;
   } else {
-    goals.forEach(g => {
+    goals.forEach((g: any) => {
       if (y > 750) { doc.addPage(); y = 50; }
       const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
       doc.fillColor("#1e293b").fontSize(10).font("Helvetica-Bold").text(g.title, 50, y, { width: 300 });
@@ -113,9 +106,7 @@ router.get("/export/weekly-report", requireAuth, (req, res) => {
     });
   }
 
-  // Footer
-  doc.fillColor("#cbd5e1").fontSize(8).font("Helvetica").text(`Generated by FocusFlow · ${new Date().toLocaleString()}`, 50, 800, { align: "center", width: 495 });
-
+  doc.fillColor("#cbd5e1").fontSize(8).font("Helvetica").text(`Generated by FocusFlow PRO · ${new Date().toLocaleString()}`, 50, 800, { align: "center", width: 495 });
   doc.end();
 });
 

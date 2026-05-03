@@ -15,6 +15,7 @@ db.exec(`
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    plan TEXT NOT NULL DEFAULT 'free',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
@@ -97,6 +98,45 @@ db.exec(`
     mood TEXT NOT NULL DEFAULT '😊',
     UNIQUE(user_id, date)
   );
+
+  CREATE TABLE IF NOT EXISTS teams (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    invite_code TEXT NOT NULL UNIQUE,
+    owner_id INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+
+  CREATE TABLE IF NOT EXISTS team_members (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL,
+    joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(team_id, user_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS ai_daily_usage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    message_count INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(user_id, date)
+  );
+
+  CREATE TABLE IF NOT EXISTS focus_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(user_id, date)
+  );
+
+  CREATE TABLE IF NOT EXISTS page_visits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    page TEXT NOT NULL,
+    visited_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
 `);
 
 const migrations = [
@@ -109,6 +149,7 @@ const migrations = [
   `ALTER TABLE goals ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1`,
   `ALTER TABLE habits ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1`,
   `ALTER TABLE kanban_cards ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1`,
+  `ALTER TABLE users ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'`,
 ];
 for (const sql of migrations) {
   try { db.exec(sql); } catch { }

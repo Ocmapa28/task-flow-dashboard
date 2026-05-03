@@ -5,6 +5,10 @@ import { requireAuth, generateToken, revokeToken } from "../lib/auth.js";
 
 const router = Router();
 
+function safeUser(user: any) {
+  return { id: user.id, name: user.name, email: user.email, plan: user.plan ?? "free", created_at: user.created_at };
+}
+
 router.post("/auth/signup", async (req, res) => {
   const { name, email, password } = req.body as { name: string; email: string; password: string };
   if (!name || !email || !password) { res.status(400).json({ error: "All fields required" }); return; }
@@ -18,8 +22,8 @@ router.post("/auth/signup", async (req, res) => {
   const userId = Number(result.lastInsertRowid);
   req.session.userId = userId;
   const token = generateToken(userId);
-  const user = db.prepare("SELECT id, name, email, created_at FROM users WHERE id = ?").get(userId) as any;
-  res.status(201).json({ user, token });
+  const user = db.prepare("SELECT id, name, email, plan, created_at FROM users WHERE id = ?").get(userId) as any;
+  res.status(201).json({ user: safeUser(user), token });
 });
 
 router.post("/auth/login", async (req, res) => {
@@ -34,7 +38,7 @@ router.post("/auth/login", async (req, res) => {
 
   req.session.userId = user.id;
   const token = generateToken(user.id);
-  res.json({ user: { id: user.id, name: user.name, email: user.email, created_at: user.created_at }, token });
+  res.json({ user: safeUser(user), token });
 });
 
 router.post("/auth/logout", (req, res) => {
@@ -45,9 +49,9 @@ router.post("/auth/logout", (req, res) => {
 });
 
 router.get("/auth/me", requireAuth, (req, res) => {
-  const user = db.prepare("SELECT id, name, email, created_at FROM users WHERE id = ?").get(req.session.userId) as any;
+  const user = db.prepare("SELECT id, name, email, plan, created_at FROM users WHERE id = ?").get(req.session.userId) as any;
   if (!user) { res.status(401).json({ error: "User not found" }); return; }
-  res.json({ user });
+  res.json({ user: safeUser(user) });
 });
 
 export default router;

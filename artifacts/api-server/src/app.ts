@@ -4,6 +4,7 @@ import pinoHttp from "pino-http";
 import session from "express-session";
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
+import setupWeeklyEmailJob from "./jobs/weekly-email.js";
 
 const app: Express = express();
 
@@ -34,5 +35,8 @@ app.use(session({
 }));
 
 app.use("/api", router);
+
+// Start background jobs
+setupWeeklyEmailJob();
 
 export default app;

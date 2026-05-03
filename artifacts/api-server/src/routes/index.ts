@@ -15,6 +15,10 @@ import profileRouter from "./profile.js";
 import exportRouter from "./export.js";
 import badgesRouter from "./badges.js";
 import journalRouter from "./journal.js";
+import paymentsRouter from "./payments.js";
+import teamsRouter from "./teams.js";
+import adminRouter from "./admin.js";
+import focusRouter from "./focus.js";
 
 const router: IRouter = Router();
 
@@ -34,5 +38,9 @@ router.use(profileRouter);
 router.use(exportRouter);
 router.use(badgesRouter);
 router.use(journalRouter);
+router.use(paymentsRouter);
+router.use(teamsRouter);
+router.use(adminRouter);
+router.use(focusRouter);
 
 export default router;
